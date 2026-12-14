@@ -1,8 +1,22 @@
 # Project Perpustakaan Laravel
 
-Aplikasi katalog buku berbasis Laravel untuk **Praktikum Pemrograman Web (INF11197) — Pertemuan 12: Otorisasi Multi-Role dan Keamanan Input**.
+Aplikasi katalog buku berbasis Laravel untuk **Praktikum Pemrograman Web (INF11197)** milik **Farez Ibra Rinaldi Kaban (2401020127)**.
 
-## Fitur Utama
+## Status Pertemuan
+
+- **Pertemuan 12 (Tag `tugas-12`)**: Implementasi autentikasi login/logout, multi-role (`admin` & `pembaca`), Gate `kelola-buku`, middleware `can:kelola-buku`, escaping Blade, normalisasi kode, dan CSRF ketat (`Lap12_2401020127_Farez Ibra Rinaldi Kaban.pdf`).
+- **Pertemuan 13 (Tag `tugas-13`)**: Perencanaan praktik aplikasi terintegrasi (lembar kebutuhan, use case, matriks hak akses, skema 3 tabel, alur MVC, wireframe HTML polos tanpa CSS, 5 butir backlog, 6 kriteria penerimaan, serta catatan konsultasi dan revisi rancangan yang terlacak pada commit `6fd967b` → `72141fc`). *Belum menambah kode fitur baru pada branch `main`; implementasi filter pencarian dijadwalkan pada branch `praktik/filter-buku` di Modul 14.*
+
+## Dokumen & Artefak Perencanaan (Modul 13)
+
+- Dokumen Rancangan Lengkap: [`docs/modul13/Rancangan_Modul13.md`](docs/modul13/Rancangan_Modul13.md)
+- Wireframe HTML Polos (Tanpa CSS):
+  - Pembaca (`cari=Laravel`): [`docs/wireframes/daftar-buku-pembaca.html`](docs/wireframes/daftar-buku-pembaca.html)
+  - Admin: [`docs/wireframes/daftar-buku-admin.html`](docs/wireframes/daftar-buku-admin.html)
+- Laporan Praktik Modul 13: [`docs/Lap13_2401020127_Farez Ibra Rinaldi Kaban.pdf`](docs/Lap13_2401020127_Farez%20Ibra%20Rinaldi%20Kaban.pdf)
+- Tangkapan Layar Baseline, Wireframe, & GitHub: `docs/screenshots/modul13/`
+
+## Fitur Utama (Baseline Modul 12)
 
 - **Autentikasi Login & Logout**: `LoginController` dengan regenerasi session (`session()->regenerate()`) dan invalidasi session saat keluar (`logout`).
 - **Multi-Role (`admin` & `pembaca`)**: Kolom `role` pada tabel `users` (default `pembaca`).
