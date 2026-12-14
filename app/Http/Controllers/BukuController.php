@@ -6,6 +6,7 @@ use App\Models\Buku;
 use App\Models\Kategori;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 class BukuController extends Controller
@@ -25,21 +26,22 @@ class BukuController extends Controller
      */
     public function create(): View
     {
+        Gate::authorize('kelola-buku');
+
         $kategoris = Kategori::orderBy('nama')->get();
 
         return view('buku.create', compact('kategoris'));
     }
 
     /**
-     * Simpan buku baru setelah validasi input.
+     * Simpan buku baru setelah normalisasi dan validasi input.
      */
     public function store(Request $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'kode' => ['required', 'string', 'max:20', 'unique:bukus,kode'],
-            'judul' => ['required', 'string', 'max:255'],
-            'kategori_id' => ['required', 'exists:kategoris,id'],
-        ]);
+        Gate::authorize('kelola-buku');
+
+        $this->normalisasiInput($request);
+        $validated = $this->validasiBuku($request);
 
         Buku::create($validated);
 
@@ -53,21 +55,22 @@ class BukuController extends Controller
      */
     public function edit(Buku $buku): View
     {
+        Gate::authorize('kelola-buku');
+
         $kategoris = Kategori::orderBy('nama')->get();
 
         return view('buku.edit', compact('buku', 'kategoris'));
     }
 
     /**
-     * Perbarui data buku setelah validasi input.
+     * Perbarui data buku setelah normalisasi dan validasi input.
      */
     public function update(Request $request, Buku $buku): RedirectResponse
     {
-        $validated = $request->validate([
-            'kode' => ['required', 'string', 'max:20', 'unique:bukus,kode,' . $buku->id],
-            'judul' => ['required', 'string', 'max:255'],
-            'kategori_id' => ['required', 'exists:kategoris,id'],
-        ]);
+        Gate::authorize('kelola-buku');
+
+        $this->normalisasiInput($request);
+        $validated = $this->validasiBuku($request, $buku);
 
         $buku->update($validated);
 
@@ -81,11 +84,46 @@ class BukuController extends Controller
      */
     public function destroy(Buku $buku): RedirectResponse
     {
+        Gate::authorize('kelola-buku');
+
         $kode = $buku->kode;
         $buku->delete();
 
         return redirect()
             ->route('buku.index')
             ->with('status', "Buku {$kode} berhasil dihapus.");
+    }
+
+    /**
+     * Normalisasi kode (huruf kapital tanpa spasi berlebih) dan judul sebelum validasi.
+     */
+    private function normalisasiInput(Request $request): void
+    {
+        $request->merge([
+            'kode' => strtoupper(trim((string) $request->input('kode', ''))),
+            'judul' => trim((string) $request->input('judul', '')),
+        ]);
+    }
+
+    /**
+     * Validasi atribut buku secara seragam untuk tambah dan ubah.
+     *
+     * @return array<string, mixed>
+     */
+    private function validasiBuku(Request $request, ?Buku $buku = null): array
+    {
+        $uniqueRule = $buku ? 'unique:bukus,kode,' . $buku->id : 'unique:bukus,kode';
+
+        return $request->validate([
+            'kode' => ['required', 'string', 'max:20', $uniqueRule],
+            'judul' => ['required', 'string', 'max:255'],
+            'kategori_id' => ['required', 'exists:kategoris,id'],
+        ], [
+            'kode.required' => 'Kode buku wajib diisi.',
+            'kode.unique' => 'Kode buku sudah digunakan.',
+            'judul.required' => 'Judul buku wajib diisi.',
+            'kategori_id.required' => 'Kategori wajib dipilih.',
+            'kategori_id.exists' => 'Kategori tidak valid.',
+        ]);
     }
 }
