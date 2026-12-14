@@ -12,6 +12,7 @@
 @endforeach
 </select></p><button type="submit">Terapkan</button></form>
 @can('kelola-buku') <p><a href="{{ route('buku.create') }}">Tambah Buku</a></p> @endcan
+@if ($errors->any()) <ul>@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul> @endif
 @if (session('status')) <p>{{ session('status') }}</p> @endif
 <table border="1"><tr><th>Kode</th><th>Judul</th><th>Kategori</th>
 @can('kelola-buku') <th>Aksi</th> @endcan</tr>

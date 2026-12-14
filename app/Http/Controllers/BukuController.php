@@ -19,6 +19,10 @@ class BukuController extends Controller
         $filter = $request->validate([
             'cari' => ['nullable', 'string', 'max:100'],
             'kategori_id' => ['nullable', 'integer', 'exists:kategoris,id'],
+        ], [
+            'cari.max' => 'Kata kunci pencarian maksimal 100 karakter.',
+            'kategori_id.integer' => 'Kategori filter tidak valid.',
+            'kategori_id.exists' => 'Kategori filter tidak valid.',
         ]);
 
         $cari = trim((string) ($filter['cari'] ?? ''));
@@ -26,7 +30,7 @@ class BukuController extends Controller
 
         $kategoris = Kategori::orderBy('nama')->get();
         $bukus = Buku::with('kategori')
-            ->when($cari !== '', fn ($q) => $q->where('judul', 'like', '%' . $cari . '%'))
+            ->when($cari !== '', fn ($q) => $q->whereRaw('judul LIKE ? ESCAPE ?', ['%' . $this->escapeLike($cari) . '%', '\\']))
             ->when($kategoriId, fn ($q, $id) => $q->where('kategori_id', $id))
             ->orderBy('kode')
             ->get();
@@ -105,6 +109,14 @@ class BukuController extends Controller
         return redirect()
             ->route('buku.index')
             ->with('status', "Buku {$kode} berhasil dihapus.");
+    }
+
+    /**
+     * Escape karakter wildcard SQL LIKE agar pencarian bersifat literal.
+     */
+    private function escapeLike(string $value): string
+    {
+        return str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $value);
     }
 
     /**
