@@ -124,8 +124,11 @@ erDiagram
 ### 4.3 Batasan Perubahan Kode pada Modul 14
 
 Perubahan pada branch `praktik/filter-buku` (Modul 14) dibatasi hanya pada:
-1. `app/Http/Controllers/BukuController.php` — khusus method `index(Request $request)` untuk validasi query dan penyaringan Eloquent.
-2. `resources/views/buku/index.blade.php` — penambahan form filter `GET` (`cari` dan `kategori_id`) dengan tetap mempertahankan `@can('kelola-buku')` dan escaping `{{ }}`.
+1. `app/Http/Controllers/BukuController.php` — khusus method `index(Request $request)` untuk validasi query dan penyaringan Eloquent:
+   - Validasi query: `cari` (`nullable|string|max:100`, dinormalisasi `trim`) dan `kategori_id` (`nullable|integer|exists:kategoris,id`).
+   - Query Eloquent: `Buku::with('kategori')` dengan `when($cari !== '', ...)` (`where('judul', 'like', "%{$cari}%")`) dan `when($kategoriId, ...)` (`where('kategori_id', $kategoriId)`), diurutkan `orderBy('kode')`.
+   - Mengirim `$bukus`, `$kategoris`, `$cari`, dan `$kategoriId` ke view tanpa mengubah method tulis (`create`, `store`, `edit`, `update`, `destroy`).
+2. `resources/views/buku/index.blade.php` — penambahan form filter `GET` (`cari`, `kategori_id`, tombol `Terapkan`, dan tautan `Reset` ke `route('buku.index')`) dengan retensi nilai filter (`request('cari')`, `selected` pada `kategori_id`) sambil mempertahankan `@can('kelola-buku')` dan escaping `{{ }}`.
 3. `tests/Feature/` dan `docs/` — penambahan pengujian otomatis PHPUnit serta dokumentasi/laporan Modul 14.
 
 ---
@@ -151,10 +154,22 @@ Perubahan pada branch `praktik/filter-buku` (Modul 14) dibatasi hanya pada:
 
 ---
 
-## 7. Kriteria Penerimaan (Draf Awal)
+## 7. Kriteria Penerimaan (Hasil Revisi Rancangan)
 
-1. **Pencarian oleh pembaca**: Diberikan akun `pembaca` serta data `BK001` dan `BK002`; ketika mengakses `GET /buku?cari=Laravel`; maka hanya `BK002` tampil dan tidak ada kolom `Aksi`.
-2. **Pencarian oleh admin**: Diberikan akun `admin` serta data `BK001` dan `BK002`; ketika mengakses `GET /buku?cari=Laravel`; maka hanya `BK002` tampil dan kolom `Aksi` (`Ubah`/`Hapus`) serta tautan `Tambah Buku` tetap tampil.
-3. **Filter kategori**: Diberikan akun `pembaca` atau `admin` serta data `BK001` dan `BK002` berkategori `Pemrograman`; ketika mengirim `GET /buku?kategori_id=<id_pemrograman>`; maka `BK001` dan `BK002` tampil.
-4. **Input kosong**: Diberikan akun `pembaca` atau `admin`; ketika mengakses `GET /buku` tanpa parameter atau dengan `cari=` kosong; maka seluruh buku ditampilkan berurutan berdasarkan kode.
-5. **URL tulis terlarang bagi pembaca**: Diberikan akun `pembaca`; ketika mengakses langsung `GET /buku/create`, `POST /buku`, `GET /buku/{id}/edit`, `PUT /buku/{id}`, atau `DELETE /buku/{id}`; maka semua permintaan mendapat `403 Forbidden`.
+1. **Pencarian oleh pembaca**: Diberikan akun `pembaca` serta data `BK001` (*Dasar PHP*) dan `BK002` (*Belajar Laravel*); ketika mengakses `GET /buku?cari=Laravel`; maka hanya `BK002` tampil, nilai input `cari` tetap `Laravel`, dan tidak ada kolom `Aksi` maupun tautan `Tambah Buku`.
+2. **Pencarian oleh admin**: Diberikan akun `admin` serta data `BK001` dan `BK002`; ketika mengakses `GET /buku?cari=Laravel`; maka hanya `BK002` tampil dan kolom `Aksi` (`Ubah`/`Hapus`) serta tautan `Tambah Buku` tetap tampak.
+3. **Filter kategori**: Diberikan akun `pembaca` atau `admin` serta data `BK001` dan `BK002` berkategori `Pemrograman`; ketika mengirim `GET /buku?kategori_id=<id_pemrograman>`; maka `BK001` dan `BK002` tampil, sementara buku dari kategori lain tidak tampil.
+4. **Input kosong**: Diberikan akun `pembaca` atau `admin`; ketika mengakses `GET /buku` tanpa parameter atau dengan `GET /buku?cari=&kategori_id=`; maka seluruh buku (`BK001`, `BK002`, dst.) ditampilkan berurutan berdasarkan kode.
+5. **Input filter tidak valid**: Diberikan akun `pembaca` atau `admin`; ketika mengirim `GET /buku?cari=<101_karakter>` atau `GET /buku?kategori_id=9999`; maka validasi menolak dengan redirect error validasi (`302`) dan pesan kesalahan yang sesuai tanpa mengeksekusi filter ilegal.
+6. **URL tulis terlarang bagi pembaca**: Diberikan akun `pembaca`; ketika mengakses langsung `GET /buku/create`, `POST /buku`, `GET /buku/{id}/edit`, `PUT /buku/{id}`, atau `DELETE /buku/{id}`; maka semua permintaan mendapat `403 Forbidden` sebelum logika CRUD controller dijalankan dan data `bukus` tetap utuh.
+
+---
+
+## 8. Catatan Konsultasi dan Revisi Rancangan
+
+| Aspek | Keterangan |
+| :--- | :--- |
+| **Acuan Draf Awal** | Commit `6fd967b` (*Modul 13: tambah draf awal rancangan kebutuhan, skema, alur MVC, wireframe, dan backlog*) |
+| **Hasil Konsultasi** | 1) Aturan validasi `nullable` pada parameter opsional `cari` dan `kategori_id` di `BukuController@index` perlu dirinci agar input kosong tidak memicu error validasi.<br>2) Kriteria penerimaan perlu menambahkan skenario input tidak valid (`cari` > 100 karakter / `kategori_id` tidak ada) serta tombol/tautan `Reset` pada rancangan form filter agar pengguna mudah kembali ke daftar penuh. |
+| **Revisi yang Diterapkan** | 1) Merinci aturan validasi `nullable|string|max:100` (dengan `trim`) dan `nullable|integer|exists:kategoris,id` pada Seksi 4.3.<br>2) Memperbarui Seksi 7 menjadi 6 kriteria penerimaan (menambahkan kriteria input filter tidak valid dan retensi nilai `cari`).<br>3) Menambahkan tautan `Reset` pada wireframe admin (`docs/wireframes/daftar-buku-admin.html`) sebagai acuan Blade Modul 14. |
+| **Rencana Lanjutan (Modul 14)** | Pertahankan branch `main` (kondisi stabil Modul 12 + dokumen Modul 13), lalu buat branch `praktik/filter-buku` dari `main` untuk implementasi dan pengujian pada Modul 14. |
