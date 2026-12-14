@@ -7,6 +7,7 @@ use App\Models\Kategori;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\View\View;
 
 class BukuController extends Controller
@@ -14,9 +15,9 @@ class BukuController extends Controller
     /**
      * Tampilkan daftar buku dengan filter judul dan kategori (admin dan pembaca).
      */
-    public function index(Request $request): View
+    public function index(Request $request): View|RedirectResponse
     {
-        $filter = $request->validate([
+        $validator = Validator::make($request->query(), [
             'cari' => ['nullable', 'string', 'max:100'],
             'kategori_id' => ['nullable', 'integer', 'exists:kategoris,id'],
         ], [
@@ -25,6 +26,11 @@ class BukuController extends Controller
             'kategori_id.exists' => 'Kategori filter tidak valid.',
         ]);
 
+        if ($validator->fails()) {
+            return redirect()->route('buku.index')->withErrors($validator);
+        }
+
+        $filter = $validator->validated();
         $cari = trim((string) ($filter['cari'] ?? ''));
         $kategoriId = $filter['kategori_id'] ?? null;
 
