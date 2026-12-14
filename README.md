@@ -5,7 +5,8 @@ Aplikasi katalog buku berbasis Laravel untuk **Praktikum Pemrograman Web (INF111
 ## Status Pertemuan
 
 - **Pertemuan 12 (Tag `tugas-12`)**: Implementasi autentikasi login/logout, multi-role (`admin` & `pembaca`), Gate `kelola-buku`, middleware `can:kelola-buku`, escaping Blade, normalisasi kode, dan CSRF ketat (`Lap12_2401020127_Farez Ibra Rinaldi Kaban.pdf`).
-- **Pertemuan 13 (Tag `tugas-13`)**: Perencanaan praktik aplikasi terintegrasi (lembar kebutuhan, use case, matriks hak akses, skema 3 tabel, alur MVC, wireframe HTML polos tanpa CSS, 5 butir backlog, 6 kriteria penerimaan, serta catatan konsultasi dan revisi rancangan yang terlacak pada commit `6fd967b` → `72141fc`). *Belum menambah kode fitur baru pada branch `main`; implementasi filter pencarian dijadwalkan pada branch `praktik/filter-buku` di Modul 14.*
+- **Pertemuan 13 (Tag `tugas-13`)**: Perencanaan praktik aplikasi terintegrasi (lembar kebutuhan, use case, matriks hak akses, skema 3 tabel, alur MVC, wireframe HTML polos tanpa CSS, 5 butir backlog, 6 kriteria penerimaan, serta catatan konsultasi dan revisi rancangan yang terlacak pada commit `6fd967b` → `72141fc`).
+- **Pertemuan 14 (Branch `praktik/filter-buku` & Tag `tugas-14`)**: Implementasi fitur pencarian judul (`cari`) dan filter kategori (`kategori_id`) melalui `BukuController@index` dan `resources/views/buku/index.blade.php` dengan validasi query, tampilan error validasi, escape wildcard LIKE (`Fix #2`), pengujian otomatis `FilterKatalogTest` (`19 tests passed, 91 assertions`), tangkapan layar browser, dan laporan PDF (`Lap14_2401020127_Farez Ibra Rinaldi Kaban.pdf`).
 
 ## Dokumen & Artefak Perencanaan (Modul 13)
 
@@ -14,7 +15,9 @@ Aplikasi katalog buku berbasis Laravel untuk **Praktikum Pemrograman Web (INF111
   - Pembaca (`cari=Laravel`): [`docs/wireframes/daftar-buku-pembaca.html`](docs/wireframes/daftar-buku-pembaca.html)
   - Admin: [`docs/wireframes/daftar-buku-admin.html`](docs/wireframes/daftar-buku-admin.html)
 - Laporan Praktik Modul 13: [`docs/Lap13_2401020127_Farez Ibra Rinaldi Kaban.pdf`](docs/Lap13_2401020127_Farez%20Ibra%20Rinaldi%20Kaban.pdf)
-- Tangkapan Layar Baseline, Wireframe, & GitHub: `docs/screenshots/modul13/`
+- Tangkapan Layar Modul 13: `docs/screenshots/modul13/`
+- Laporan Praktik Modul 14: [`docs/Lap14_2401020127_Farez Ibra Rinaldi Kaban.pdf`](docs/Lap14_2401020127_Farez%20Ibra%20Rinaldi%20Kaban.pdf)
+- Tangkapan Layar & Pengujian Modul 14: `docs/screenshots/modul14/`, `tests/Feature/FilterKatalogTest.php` (`php artisan test`)
 
 ## Fitur Utama (Baseline Modul 12)
 
